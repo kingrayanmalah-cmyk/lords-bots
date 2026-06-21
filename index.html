@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TITAN BOT PRO</title>
+    <style>
+        :root { 
+            --main-red: #8b0000; 
+            --bright-red: #ff2a2a; 
+            --bg-black: #0b0b0b; 
+            --card-bg: #141414; 
+        }
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            padding: 15px; 
+            background-color: var(--bg-black) !important; 
+            color: #ffffff !important; 
+            text-align: center; 
+            margin: 0; 
+        }
+        .container { 
+            max-width: 450px; 
+            margin: 20px auto; 
+            background: var(--card-bg) !important; 
+            padding: 25px; 
+            border-radius: 15px; 
+            border: 2px solid var(--main-red); 
+            box-shadow: 0px 0px 20px rgba(139, 0, 0, 0.4); 
+        }
+        h2, h3 { 
+            color: var(--bright-red) !important; 
+            margin-bottom: 20px; 
+            text-transform: uppercase; 
+        }
+        input, select { 
+            width: 90%; 
+            padding: 12px; 
+            margin: 10px 0; 
+            border: 1px solid #333; 
+            border-radius: 8px; 
+            background: #1f1f1f !important; 
+            color: #fff !important; 
+            text-align: center; 
+            font-size: 15px; 
+        }
+        input:focus, select:focus { 
+            border-color: var(--bright-red); 
+            outline: none; 
+        }
+        button { 
+            width: 94%; 
+            padding: 12px; 
+            background-color: var(--main-red) !important; 
+            color: white !important; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            font-size: 16px; 
+            transition: 0.3s; 
+            margin-top: 10px; 
+        }
+        button:hover { 
+            background-color: var(--bright-red) !important; 
+            box-shadow: 0 0 10px var(--bright-red); 
+        }
+        
+        .option-box { 
+            background: #1a1a1a !important; 
+            padding: 15px; 
+            border-radius: 10px; 
+            margin: 15px 0; 
+            text-align: right; 
+            border-right: 4px solid var(--main-red); 
+        }
+        .checkbox-container { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            font-weight: bold; 
+            font-size: 16px; 
+            color: #ffffff !important;
+        }
+        .checkbox-container input[type="checkbox"] { 
+            width: 22px; 
+            height: 22px; 
+            cursor: pointer; 
+            accent-color: var(--bright-red) !important; 
+        }
+        .sub-menu { 
+            display: none; 
+            margin-top: 12px; 
+            padding-top: 12px; 
+            border-top: 1px solid #333; 
+        }
+        .resource-item { 
+            background: #222 !important; 
+            padding: 10px; 
+            border-radius: 6px; 
+            margin: 8px 0; 
+        }
+        
+        #loginPage { display: block; }
+        #panelPage { display: none; }
+        #captchaBox { 
+            display: none; 
+            margin-top: 20px; 
+            background: #1f1f1f !important; 
+            padding: 15px; 
+            border-radius: 10px; 
+            border: 1px dashed var(--bright-red); 
+        }
+        .status { 
+            margin-top: 15px; 
+            color: #ffaeae !important; 
+            font-size: 14px; 
+            font-weight: bold; 
+        }
+        .error-msg { 
+            color: var(--bright-red) !important; 
+            font-size: 12px; 
+            margin-top: 2px; 
+            display: none; 
+            font-weight: bold; 
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginPage" class="container">
+        <h2>TITAN BOT - LOGIN</h2>
+        <input type="email" id="email" placeholder="البريد الإلكتروني للعبة">
+        <input type="password" id="password" placeholder="كلمة المرور">
+        <input type="text" id="iggid" placeholder="معرف الحساب IGG ID">
+        <button onclick="processLogin()">تسجيل الدخول وتفعيل السيرفر</button>
+        <div id="loginStatus" class="status"></div>
+    </div>
+
+    <div id="panelPage" class="container">
+        <h3>TITAN PANEL - لوردس موبايل</h3>
+        <p id="userDisplay" style="color: #aaa; font-size: 13px;"></p>
+        <p id="troopsDisplay" style="color: #00ff66; font-size: 13px; font-weight: bold; margin: -10px 0 10px 0;"></p>
+        <hr style="border: 1px solid #333;">
+
+        <div id="captchaBox">
+            <p style="color: var(--bright-red); font-weight: bold; margin: 0 0 10px 0;">⚠️ مطلوب حل كابتشا لوردس موبايل فوراً لحماية الحساب:</p>
+            <img id="captchaImage" src="" alt="جاري تحميل صورة الكابتشا..." style="border: 2px solid var(--bright-red); border-radius: 5px;" width="180"><br>
+            <input type="text" id="captchaAnswer" placeholder="أدخل رمز التحقق المكون من 4 أرقام">
+            <button onclick="submitCaptcha()" style="background-color: var(--bright-red) !important;">إرسال الحل والعودة للحصد</button>
+            <hr style="border: 1px solid #333; margin-top: 15px;">
+        </div>
+
+        <div class="option-box">
+            <div class="checkbox-container">
+                <span>⚔️ تفعيل تدريب الجنود تلقائياً</span>
+                <input type="checkbox" id="enableTraining" onchange="toggleSubMenu('trainingMenu', this)">
+            </div>
+            <div id="trainingMenu" class="sub-menu">
+                <label>اختر فئة الجندي المتاحة لحسابك حالياً:</label>
+                <select id="soldierTier">
+                    <option value="t1">Tier 1 (T1)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="option-box">
+            <div class="checkbox-container">
+                <span>🛡️ تفعيل درع حماية تلقائي (Auto Shield)</span>
+                <input type="checkbox" id="enableShield" onchange="toggleSubMenu('shieldMenu', this)">
+            </div>
+            <div id="shieldMenu" class="sub-menu">
+                <label>اختر من الدروع المتوفرة بحسابك:</label>
+                <select id="shieldType">
+                    <option value="4h">درع 4 ساعات</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="option-box">
+            <div class="checkbox-container">
+                <span>🔥 الانضمام التلقائي للحشود (Rally Joint)</span>
+                <input type="checkbox" id="enableRally">
+            </div>
+        </div>
+
+        <div class="option-box">
+            <div class="checkbox-container">
+                <span>🌾 تفعيل حصد الموارد التلقائي</span>
+                <input type="checkbox" id="enableHarvest" onchange="toggleSubMenu('harvestMenu', this)">
+            </div>
+            <div id="harvestMenu" class="sub-menu">
+                <p style="font-size:12px; color:#ffaeae; margin:0 0 10px 0;">* الحصد يتم تلقائياً بواسطة جنود T1 المتاحة بقلعتك.</p>
+                
+                <div class="resource-item">
+                    <div class="checkbox-container"><span>🪨 حصد حجر</span><input type="checkbox" id="harv_stone" onchange="toggleInput('input_stone', this)"></div>
+                    <input type="number" id="input_stone" placeholder="عدد جنود T1" oninput="validateTroopCount(this)" style="display:none; width:85%;">
+                    <div id="input_stone_err" class="error-msg">⚠️ العدد المدخل أكبر مما تملك بقلعتك!</div>
+                </div>
+
+                <div class="resource-item">
+                    <div class="checkbox-container"><span>🌾 حصد قمح</span><input type="checkbox" id="harv_food" onchange="toggleInput('input_food', this)"></div>
+                    <input type="number" id="input_food" placeholder="عدد جنود T1" oninput="validateTroopCount(this)" style="display:none; width:85%;">
+                    <div id="input_food_err" class="error-msg">⚠️ العدد المدخل أكبر مما تملك بقلعتك!</div>
+                </div>
+
+                <div class="resource-item">
+                    <div class="checkbox-container"><span>🪙 حصد ذهب</span><input type="checkbox" id="harv_gold" onchange="toggleInput('input_gold', this)"></div>
+                    <input type="number" id="input_gold" placeholder="عدد جنود T1" oninput="validateTroopCount(this)" style="display:none; width:85%;">
+                    <div id="input_gold_err" class="error-msg">⚠️ العدد المدخل أكبر مما تملك بقلعتك!</div>
+                </div>
+
+                <div class="resource-item">
+                    <div class="checkbox-container"><span>⛓️ حصد معدن</span><input type="checkbox" id="harv_ore" onchange="toggleInput('input_ore', this)"></div>
+                    <input type="number" id="input_ore" placeholder="عدد جنود T1" oninput="validateTroopCount(this)" style="display:none; width:85%;">
+                    <div id="input_ore_err" class="error-msg">⚠️ العدد المدخل أكبر مما تملك بقلعتك!</div>
+                </div>
+
+                <div class="resource-item">
+                    <div class="checkbox-container"><span>🪵 حصد خشب</span><input type="checkbox" id="harv_wood" onchange="toggleInput('input_wood', this)"></div>
+                    <input type="number" id="input_wood" placeholder="عدد جنود T1" oninput="validateTroopCount(this)" style="display:none; width:85%;">
+                    <div id="input_wood_err" class="error-msg">⚠️ العدد المدخل أكبر مما تملك بقلعتك!</div>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="saveAndApplySettings()" style="background-color: #008b21 !important;">حفظ وتطبيق الخيارات على اللعبة</button>
+        <button onclick="logoutUser()" style="background-color: #444 !important; margin-top: 5px; padding: 8px; font-size: 13px; width: auto;">تسجيل الخروج</button>
+    </div>
+
+    <script>
+        const FIREBASE_DB_URL = "https://lords-bot-e9aaa-default-rtdb.firebaseio.com";
+        let captchaInterval = null; 
+        let globalAvailableT1 = 0; 
+
+        document.addEventListener("DOMContentLoaded", () => {
+            checkAutoLogin();
+            if (Notification.permission !== "granted" && Notification.permission !== "denied") {
+                Notification.requestPermission();
+            }
+        });
+
+        function updateAvailableTiers(unlockedTiers) {
+            const selectEl = document.getElementById('soldierTier');
+            selectEl.innerHTML = ""; 
+
+            const tierNames = {
+                "t1": "Tier 1 (T1)", "t2": "Tier 2 (T2)", "t3": "Tier 3 (T3)",
+                "t4": "Tier 4 (T4 - مفتوح من الأكاديمية)", "t5": "Tier 5 (T5 - مفتوح من المصنع القمري)"
+            };
+
+            if (unlockedTiers && unlockedTiers.length > 0) {
+                unlockedTiers.forEach(t => {
+                    if (tierNames[t]) {
+                        let opt = document.createElement('option');
+                        opt.value = t; opt.innerText = tierNames[t];
+                        selectEl.appendChild(opt);
+                    }
+                });
+            } else {
+                let opt = document.createElement('option');
+                opt.value = "t1"; opt.innerText = "Tier 1 (T1)";
+                selectEl.appendChild(opt);
+            }
+        }
+
+        function updateAvailableShields(unlockedShields) {
+            const selectEl = document.getElementById('shieldType');
+            selectEl.innerHTML = ""; 
+
+            const shieldNames = {
+                "4h": "درع 4 ساعات",
+                "8h": "درع 8 ساعات",
+                "24h": "درع 24 ساعة",
+                "3d": "درع 3 أيام"
+            };
+
+            if (unlockedShields && unlockedShields.length > 0) {
+                unlockedShields.forEach(s => {
+                    if (shieldNames[s]) {
+                        let opt = document.createElement('option');
+                        opt.value = s; opt.innerText = shieldNames[s];
+                        selectEl.appendChild(opt);
+                    }
+                });
+            } else {
+                let opt = document.createElement('option');
+                opt.value = "4h"; opt.innerText = "درع 4 ساعات";
+                selectEl.appendChild(opt);
+            }
+        }
+
+        function validateTroopCount(inputEl) {
+            const enteredCount = parseInt(inputEl.value) || 0;
+            const errorDiv = document.getElementById(`${inputEl.id}_err`);
+
+            if (enteredCount > globalAvailableT1) {
+                errorDiv.style.display = "block";
+                inputEl.value = globalAvailableT1; 
+                inputEl.style.borderColor = "var(--bright-red)";
+            } else {
+                errorDiv.style.display = "none";
+                inputEl.style.borderColor = "#333";
+            }
+        }
+
+        function listenForCaptcha(iggid) {
+            if(captchaInterval) clearInterval(captchaInterval);
+            
+            captchaInterval = setInterval(async () => {
+                try {
+                    const res = await fetch(`${FIREBASE_DB_URL}/accounts/${iggid}/captcha.json`);
+                    if (!res.ok) return; 
+                    const captchaData = await res.json();
+                    
+                    const captchaBox = document.getElementById('captchaBox');
+                    const captchaImg = document.getElementById('captchaImage');
+
+                    if (captchaData && captchaData.is_required === true) {
+                        captchaImg.src = captchaData.image_url;
+                        captchaBox.style.display = "block";
+                        
+                        if (Notification.permission === "granted") {
+                            new Notification("🚨 تنبيه كابتشا من TITAN BOT", {
+                                body: "حسابك واجه كابتشا داخل اللعبة! يرجى الدخول وحلها فوراً لتفادي إيقاف الحصد."
+                            });
+                        }
+                    } else {
+                        captchaBox.style.display = "none";
+                    }
+                } catch (e) {
+                    console.log("فحص الكابتشا بانتظار استقرار الشبكة...");
+                }
+            }, 7000); 
+        }
+
+        async function fetchAndPopulateAccountData(iggid) {
+            try {
+                const tierRes = await fetch(`${FIREBASE_DB_URL}/accounts/${iggid}/unlocked_tiers.json`);
+                const unlockedTiers = await tierRes.json();
+                updateAvailableTiers(unlockedTiers);
+
+                const shieldRes = await fetch(`${FIREBASE_DB_URL}/accounts/${iggid}/unlocked_shields.json`);
+                const unlockedShields = await shieldRes.json();
+                updateAvailableShields(unlockedShields);
+
+                const troopsRes = await fetch(`${FIREBASE_DB_URL}/accounts/${iggid}/available_t1.json`);
+                const t1Count = await troopsRes.json();
+                
+                globalAvailableT1 = parseInt(t1Count) || 0;
+                document.getElementById('troopsDisplay').innerText = `جنود T1 المتاحة للحصد بقلعتك: ${globalAvailableT1.toLocaleString()}`;
+
+            } catch (e) {
+                console.error("خطأ في تحديث البيانات المتزامنة للحساب:", e);
+            }
+        }
+
+        async function checkAutoLogin() {
+            const savedEmail = localStorage.getItem("titan_user_email");
+            const savedIggid = localStorage.getItem("titan_user_iggid");
+
+            if (savedEmail && savedIggid) {
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('panelPage').style.display = 'block';
+                document.getElementById('userDisplay').innerText = `الحساب الحالي: ${savedEmail} | IGG ID: ${savedIggid}`;
+                document.getElementById('troopsDisplay').innerText = "⏳ جاري مزامنة القوات والدروع الحقيقية...";
+                
+                try {
+                    const localConfig = JSON.parse(localStorage.getItem("titan_bot_config"));
+                    if(localConfig && localConfig.training) {
+                        updateAvailableTiers([localConfig.training.tier]);
+                    }
+                } catch(e){}
+
+                const firebaseEmailKey = savedEmail.toLowerCase();
+                const fallbackKey = firebaseEmailKey.replace(/\./g, '_');
+                
+                try {
+                    let res = await fetch(`${FIREBASE_DB_URL}/licenses/${firebaseEmailKey}.json`);
+                    let expiryDateStr = await res.json();
+                    
+                    if (!expiryDateStr) {
+                        res = await fetch(`${FIREBASE_DB_URL}/licenses/${fallbackKey}.json`);
+                        expiryDateStr = await res.json();
+                    }
+                    
+                    if (expiryDateStr && new Date() <= new Date(expiryDateStr)) {
+                        await fetchAndPopulateAccountData(savedIggid);
+                        listenForCaptcha(savedIggid);
+                    } else if (expiryDateStr) {
+                        alert("⚠️ انتهت صلاحية اشتراكك، يرجى تجديد الاشتراك وتجيب الدخول.");
+                        logoutUser();
+                    }
+                } catch (e) {
+                    console.log("تم الاعتماد على الذاكرة المحلية مؤقتاً بسبب الشبكة.");
+                    listenForCaptcha(savedIggid);
+                }
+            }
+        }
+
+        function toggleSubMenu(id, el) {
+            document.getElementById(id).style.display = el.checked ? "block" : "none";
+        }
+
+        function toggleInput(id, el) {
+            document.getElementById(id).style.display = el.checked ? "block" : "none";
+        }
+
+        async function processLogin() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const iggid = document.getElementById('iggid').value.trim();
+            const statusDiv = document.getElementById('loginStatus');
+
+            if (!email || !password || !iggid) {
+                statusDiv.innerText = "❌ يرجى ملء جميع الحقول أولاً!";
+                return;
+            }
+
+            statusDiv.innerText = "⏳ جاري التحقق من السيرفر وصلاحية الاشتراك...";
+            
+            const firebaseEmailKey = email.toLowerCase();
+            const fallbackKey = firebaseEmailKey.replace(/\./g, '_');
+
+            try {
+                let res = await fetch(`${FIREBASE_DB_URL}/licenses/${firebaseEmailKey}.json`);
+                let expiryDateStr = await res.json();
+                
+                if (!expiryDateStr) {
+                    res = await fetch(`${FIREBASE_DB_URL}/licenses/${fallbackKey}.json`);
+                    expiryDateStr = await res.json();
+                }
+                
+                if (!expiryDateStr || new Date() > new Date(expiryDateStr)) {
+                    statusDiv.innerText = "❌ اشتراكك منتهي أو غير مسجل في النظام!";
+                    return;
+                }
+
+                localStorage.setItem("titan_user_email", email);
+                localStorage.setItem("titan_user_iggid", iggid);
+
+                await fetchAndPopulateAccountData(iggid);
+                listenForCaptcha(iggid);
+
+                statusDiv.innerText = "✅ تم التحقق بنجاح! جاري فتح اللوحة...";
+                setTimeout(() => {
+                    document.getElementById('loginPage').style.display = 'none';
+                    document.getElementById('panelPage').style.display = 'block';
+                    document.getElementById('userDisplay').innerText = `الحساب الحالي: ${email} | IGG ID: ${iggid}`;
+                }, 1000);
+
+            } catch (e) {
+                statusDiv.innerText = "❌ خطأ في الاتصال بالشبكة. تذكر تشغيل Live Server لتفادي قيود المتصفح.";
+                console.error(e);
+            }
+        }
+
+        async function submitCaptcha() {
+            const ans = document.getElementById('captchaAnswer').value.trim();
+            const savedIggid = localStorage.getItem("titan_user_iggid");
+
+            if(!ans) {
+                alert("الرجاء كتابة رمز التحقق المكون من الأرقام أولاً!");
+                return;
+            }
+
+            try {
+                await fetch(`${FIREBASE_DB_URL}/accounts/${savedIggid}/captcha.json`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ answer: ans, is_required: false })
+                });
+
+                alert("✅ تم إرسال الحل للسيرفر بنجاح، جاري التحقق وفك قفل الحساب داخل اللعبة...");
+                document.getElementById('captchaBox').style.display = "none";
+                document.getElementById('captchaAnswer').value = ""; 
+            } catch (e) {
+                alert("❌ فشل إرسال الحل، تأكد من اتصال الإنترنت.");
+                console.error(e);
+            }
+        }
+
+        function logoutUser() {
+            if(captchaInterval) clearInterval(captchaInterval);
+            localStorage.removeItem("titan_user_email");
+            localStorage.removeItem("titan_user_iggid");
+            location.reload();
+        }
+
+        async function saveAndApplySettings() {
+            const currentTier = document.getElementById('soldierTier').value;
+            const savedIggid = localStorage.getItem("titan_user_iggid");
+
+            if (!savedIggid) {
+                alert("❌ خطأ: لم يتم العثور على معرف الحساب IGG ID! يرجى إعادة تسجيل الدخول.");
+                return;
+            }
+            
+            const config = {
+                training: { 
+                    enabled: document.getElementById('enableTraining').checked, 
+                    tier: currentTier 
+                },
+                shield: { 
+                    enabled: document.getElementById('enableShield').checked, 
+                    type: document.getElementById('shieldType').value 
+                },
+                rally: document.getElementById('enableRally').checked,
+                harvest: {
+                    enabled: document.getElementById('enableHarvest').checked,
+                    stone: { checked: document.getElementById('harv_stone').checked, count: parseInt(document.getElementById('input_stone').value) || 0 },
+                    food: { checked: document.getElementById('harv_food').checked, count: parseInt(document.getElementById('input_food').value) || 0 },
+                    gold: { checked: document.getElementById('harv_gold').checked, count: parseInt(document.getElementById('input_gold').value) || 0 },
+                    ore: { checked: document.getElementById('harv_ore').checked, count: parseInt(document.getElementById('input_ore').value) || 0 },
+                    wood: { checked: document.getElementById('harv_wood').checked, count: parseInt(document.getElementById('input_wood').value) || 0 }
+                }
+            };
+
+            localStorage.setItem("titan_bot_config", JSON.stringify(config));
+
+            try {
+                const response = await fetch(`${FIREBASE_DB_URL}/accounts/${savedIggid}/config.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(config)
+                });
+
+                if (response.ok) {
+                    alert("✅ تم حفظ الخيارات وإرسال الأوامر بنجاح! البوت سيبدأ التنفيذ وتفعيل درع الحماية/التدريب تلقائياً الآن لحماية القلعة.");
+                } else {
+                    throw new Error("فشل استجابة السيرفر");
+                }
+            } catch (e) {
+                alert("❌ تم الحفظ محلياً بنجاح! السيرفر لم يستقبل الأوامر مباشرة بسبب تشغيل الملف محلياً بدون خادم. لتخطي هذا وتحديث قاعدة البيانات فوراً، يرجى تشغيل الـ Live Server بداخل Visual Studio Code.");
+                console.error("Firebase Update Error:", e);
+            }
+        }
+    </script>
+</body>
+</html>
